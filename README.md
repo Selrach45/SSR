@@ -2,14 +2,14 @@
 
 <p align="center">
 <b>Selrach Super Resolution</b><br>
-Upscale de anime em tempo real para o mpv, com redes neurais em GLSL.
+Upscale de anime em tempo real para PC (mpv) e Android, com redes neurais em GLSL.
 </p>
 
 <p align="center"><img src="docs/capa.jpg" alt="Cena de Campione! em 720p, desligado à esquerda e com SSR Nítido Ultra à direita"></p>
 
 O SSR é o upscale do player do [SelrachAni](https://github.com/Selrach45/SelrachAni). Aqui estão os mesmos shaders que rodam no app de PC, prontos para usar em qualquer mpv.
 
-*English: SSR is a set of real-time anime upscaling shaders for mpv. Copy `shaders/` and `input.conf` to your mpv config folder and press Ctrl+1 to Ctrl+5. Comparisons with Anime4K are below.*
+*English: SSR is a set of real-time anime upscaling shaders for mpv. Copy `shaders/` and `input.conf` to your mpv config folder and press Ctrl+1 to Ctrl+5. Comparisons with Anime4K are below. The smaller networks for Android are in `android/`.*
 
 ## Comparações
 
@@ -101,6 +101,12 @@ glsl-shaders="~~/shaders/SSR_HD.glsl"
 ```
 
 Os shaders só entram quando o vídeo é ampliado ou exibido perto do tamanho original. Na primeira vez, o Ultra pode levar alguns segundos para montar. Testado no Windows, com `vo=gpu-next` e Direct3D 11.
+
+## Android
+
+As redes menores, feitas para celular, e o código em Kotlin que as executa estão na pasta [android](android). Lá também ficam as medidas e o modo de usar.
+
+![Comparação das redes do Android](docs/android.jpg)
 
 ## Como funciona
 
