@@ -2,16 +2,23 @@
 
 <p align="center">
 <b>Selrach Super Resolution</b><br>
-Upscale de anime em tempo real para PC (mpv) e Android, com redes neurais em GLSL.
+Upscale de anime em tempo real para PC e Android, com redes neurais treinadas do zero.
 </p>
 
 <p align="center"><img src="docs/capa.jpg" alt="Cena de Campione! em 720p, desligado à esquerda e com SSR Nítido Ultra à direita"></p>
 
-O SSR é o upscale do player do [SelrachAni](https://github.com/Selrach45/SelrachAni). Aqui estão os mesmos shaders que rodam no app de PC, prontos para usar em qualquer mpv.
+O SSR amplia o vídeo para o tamanho da tela e redesenha as linhas do anime enquanto ele toca. Foi criado para o [SelrachAni](https://github.com/Selrach45/SelrachAni) e está aqui em duas versões:
 
-*English: SSR is a set of real-time anime upscaling shaders for mpv. Copy `shaders/` and `input.conf` to your mpv config folder and press Ctrl+1 to Ctrl+5. Comparisons with Anime4K are below. The smaller networks for Android are in `android/`.*
+| Versão | Para quê | Onde está |
+|---|---|---|
+| **PC** | O player mpv no computador | [`shaders`](shaders) e [`input.conf`](input.conf) |
+| **Android** | Apps com OpenGL ES 3, em Kotlin | [`android`](android) |
 
-## Comparações
+As duas têm um modo fiel ao original e o Nítido, de traço mais firme, além de versões leves para aparelhos mais fracos.
+
+*English: SSR is a set of real-time anime upscaling networks, trained from scratch. For PC, copy `shaders/` and `input.conf` to your mpv config folder and press Ctrl+1 to Ctrl+5. For Android, see the Kotlin and OpenGL ES 3 code in `android/`. Comparisons with Anime4K are below.*
+
+## Comparações no PC
 
 Cenas de episódios reais, sem redução nem compressão feita de propósito. Cada quadro foi capturado no mpv, em tela de 1440p, com o recorte ampliado 1,5×. Nenhum desses animes entrou no treino.
 
@@ -29,7 +36,7 @@ O Anime4K aparece no modo indicado para cada resolução e também no modo A, o 
 
 ![Comparação em 480p](docs/480p.jpg)
 
-## Medidas
+## Medidas no PC
 
 **Força do traço** é o contraste das linhas em relação ao vídeo sem shader (100%). Média de 12 cenas de 11 animes, 4 por resolução. Onze delas estão nas imagens acima. Mais alto quer dizer linha mais marcada, não necessariamente mais fiel.
 
@@ -59,15 +66,32 @@ O Anime4K aparece no modo indicado para cada resolução e também no modo A, o 
 | SSR HD | 7,1 ms |
 | SSR HD Ultra | 16,3 ms |
 
-### O que esperar
+## Android
+
+São redes menores, feitas para gastar pouco: 8 canais, 2 ou 3 passadas e tudo em 8 bits.
+
+![Comparação das redes do Android](docs/android.jpg)
+
+Tempo por quadro num Galaxy A05, um aparelho de entrada, com saída em 1280×720 e sem vídeo decodificando ao mesmo tempo:
+
+| Vídeo | Anime e Nítido | Versões leves |
+|---|---|---|
+| 848×480 | 9,6 ms | 8,0 ms |
+| 1024×576 | 12,3 ms | 9,0 ms |
+| 1280×720 | 16,2 ms | 11,1 ms |
+
+O código mede a placa de vídeo, troca para a rede leve quando precisa e desliga tudo com o aparelho quente ou em economia de energia. As outras medidas e o modo de usar estão em [android](android).
+
+## O que esperar
 
 - Em 1080p, SSR e Anime4K ficam parecidos a olho nu. A vantagem aparece nas medidas e no zoom.
 - A maior diferença visível está em 480p e 720p com o Nítido.
 - Em um teste que simula anime antigo e borrado em 1080p, o Anime4K modo A foi mais fiel que o SSR HD (SSIM 0,8925 contra 0,8847).
+- No celular, o modo Anime muda pouco a imagem. A diferença visível está no Nítido.
 - Nenhum shader recupera o que o arquivo já perdeu. Em vídeo muito comprimido ou borrado o ganho é pequeno.
 - O teste de fidelidade usa uma degradação parecida com a do treino do SSR, o que pode favorecê-lo.
 
-## Qual usar
+## Qual usar no PC
 
 | Vídeo | Fiel ao original | Traço mais firme |
 |---|---|---|
@@ -79,7 +103,7 @@ Cada um tem uma versão `_Ultra`, para placas de vídeo fortes. Para placas mais
 
 `SSR_Cinema` e `SSR_Cinema_Leve` são para filmes e séries com atores. Eles são de uma geração anterior e não entraram nas comparações.
 
-## Instalação
+## Instalação no PC
 
 1. Copie a pasta `shaders` e o arquivo `input.conf` para a pasta de configuração do mpv (`%APPDATA%\mpv` no Windows, `~/.config/mpv` no Linux e no macOS). Se você já tem um `input.conf`, junte as linhas.
 2. Abra um vídeo e use os atalhos:
@@ -102,15 +126,12 @@ glsl-shaders="~~/shaders/SSR_HD.glsl"
 
 Os shaders só entram quando o vídeo é ampliado ou exibido perto do tamanho original. Na primeira vez, o Ultra pode levar alguns segundos para montar. Testado no Windows, com `vo=gpu-next` e Direct3D 11.
 
-## Android
-
-As redes menores, feitas para celular, e o código em Kotlin que as executa estão na pasta [android](android). Lá também ficam as medidas e o modo de usar.
-
-![Comparação das redes do Android](docs/android.jpg)
-
 ## Como funciona
 
-Redes convolucionais pequenas redesenham a luminância do vídeo no dobro da resolução, e o mpv ajusta o resultado ao tamanho da tela. O vídeo nunca é reduzido antes de passar pela rede. As versões HD usam cada leitura de textura duas vezes, o que deixa o SSR HD com custo perto do Anime4K.
+Redes convolucionais pequenas redesenham o brilho do vídeo no dobro da resolução, e o resultado é ajustado ao tamanho da tela. O vídeo nunca é reduzido antes de passar pela rede.
+
+- **PC:** as versões HD usam cada leitura de textura duas vezes, o que deixa o SSR HD com custo perto do Anime4K.
+- **Android:** as redes de anime leem 5 pontos em cruz no lugar de 9, o que pesa menos em placas de vídeo de celular.
 
 O treino foi feito em PyTorch com pares de quadros em alta e em baixa resolução. Nenhum dado de treino está neste repositório.
 
@@ -118,5 +139,5 @@ O treino foi feito em PyTorch com pares de quadros em alta e em baixa resoluçã
 
 - A forma das camadas segue o [ArtCNN](https://github.com/Artoriuz/ArtCNN), de João Chrisóstomo e Kacper Michajłow (MIT). Os pesos foram treinados do zero para o SSR. Veja [CREDITOS.md](CREDITOS.md).
 - [Anime4K](https://github.com/bloc97/Anime4K), de bloc97 (MIT), é a referência das comparações.
-- Os shaders do SSR estão sob a licença [MIT](LICENSE).
+- Os shaders e o código do SSR estão sob a licença [MIT](LICENSE).
 - As imagens dos animes pertencem aos seus donos. Elas aparecem só para comparação e não fazem parte da licença MIT.
