@@ -1,6 +1,6 @@
 # SSR para Android
 
-Redes feitas para o app de Android do SelrachAni, em OpenGL ES 3. São bem menores que as do PC: 8 canais e 2 ou 3 passadas, com tudo em 8 bits para gastar menos memória e bateria. Depois da primeira camada, cada passada lê 5 pontos em cruz no lugar de 9, o que pesa menos em placas de vídeo de celular.
+Redes feitas para o app de Android do SelrachAni, em OpenGL ES 3. São bem menores que as do PC: 8 canais e 2 ou 3 passadas, com tudo em 8 bits para gastar menos memória e bateria. Nas redes de anime, depois da primeira camada, cada passada lê 5 pontos em cruz no lugar de 9, o que pesa menos em placas de vídeo de celular.
 
 ![Comparação das redes do Android](../docs/android.jpg)
 
